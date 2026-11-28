@@ -44,18 +44,18 @@
                             <legend class="mb-5 flex items-center gap-3"><span class="grid h-8 w-8 place-items-center rounded-xl bg-forest text-[11px] font-bold text-white">{{ $num }}</span><span class="text-lg font-bold text-forest">{{ $heading }}</span></legend>
                             <div class="grid gap-5 sm:grid-cols-2">
                                 @if ($i === 0)
-                                    <x-field name="full_name" label="Full name" placeholder="Juan Dela Cruz" autocomplete="name" />
-                                    <x-field name="age" label="Age" type="number" placeholder="e.g. 21" min="15" max="99" />
-                                    <x-field name="contact_number" label="Contact number" placeholder="09XX XXX XXXX" type="tel" autocomplete="tel" />
-                                    <x-field name="email" label="Email address" type="email" placeholder="you@email.com" autocomplete="email" hint="We'll use this for your tenant account if approved." />
+                                    <x-field name="full_name" label="Full name" placeholder="Juan Dela Cruz" autocomplete="name" minlength="2" maxlength="120" pattern="[\p{L}\s.'\-]+" title="Letters, spaces, dots, dashes and apostrophes only" />
+                                    <x-field name="age" label="Age" type="number" placeholder="e.g. 21" min="15" max="99" step="1" />
+                                    <x-field name="contact_number" label="Contact number" placeholder="09XX XXX XXXX" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+\-\s\(\)]{7,}" title="At least 7 digits. Numbers, spaces, +, - and ( ) only" />
+                                    <x-field name="email" label="Email address" type="email" placeholder="you@email.com" autocomplete="email" maxlength="150" hint="We'll use this for your tenant account if approved." />
                                 @elseif ($i === 1)
                                     <x-field name="current_status" label="Current status" type="select" :options="\App\Models\Application::CURRENT_STATUSES" />
-                                    <x-field name="school_or_work" label="School / Workplace" placeholder="Name of school or company" />
-                                    <x-field name="home_address" label="Home address" placeholder="City, Province" class="sm:col-span-2" autocomplete="street-address" />
-                                    <x-field name="move_in_date" label="Preferred move-in date" type="date" :min="now()->toDateString()" />
+                                    <x-field name="school_or_work" label="School / Workplace" placeholder="Name of school or company" minlength="2" maxlength="150" />
+                                    <x-field name="home_address" label="Home address" placeholder="City, Province" class="sm:col-span-2" autocomplete="street-address" minlength="5" maxlength="255" />
+                                    <x-field name="move_in_date" label="Preferred move-in date" type="date" :min="now()->toDateString()" :max="now()->addYear()->toDateString()" />
                                 @else
-                                    <x-field name="emergency_name" label="Contact person" placeholder="Full name" />
-                                    <x-field name="emergency_contact" label="Contact number" placeholder="09XX XXX XXXX" type="tel" />
+                                    <x-field name="emergency_name" label="Contact person" placeholder="Full name" minlength="2" maxlength="120" pattern="[\p{L}\s.'\-]+" title="Letters, spaces, dots, dashes and apostrophes only" />
+                                    <x-field name="emergency_contact" label="Contact number" placeholder="09XX XXX XXXX" type="tel" maxlength="30" pattern="[0-9+\-\s\(\)]{7,}" title="At least 7 digits. Numbers, spaces, +, - and ( ) only" />
                                 @endif
                             </div>
                         </fieldset>

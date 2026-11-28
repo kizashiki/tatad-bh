@@ -10,8 +10,8 @@
             <form method="POST" action="{{ route('applications.track') }}" class="mt-9 space-y-5 rounded-[28px] border border-[#e1e5df] bg-white p-6 shadow-[0_20px_60px_rgba(24,55,45,.07)] sm:p-8" data-e style="--d:3"
                   x-data="{ sending: false }" @submit="sending = true">
                 @csrf
-                <x-field name="reference" label="Reference number" placeholder="TBH-{{ now()->year }}-0000" style="text-transform: uppercase" />
-                <x-field name="email" label="Email address" type="email" placeholder="you@email.com" />
+                <x-field name="reference" label="Reference number" placeholder="TBH-{{ now()->year }}-0000" style="text-transform: uppercase" maxlength="20" pattern="[A-Za-z0-9\-\s]+" title="Reference numbers look like TBH-{{ now()->year }}-0001" />
+                <x-field name="email" label="Email address" type="email" placeholder="you@email.com" maxlength="150" />
                 <button type="submit" class="btn btn-primary w-full py-3.5" :disabled="sending">
                     <span x-show="!sending" class="inline-flex items-center gap-2">Check status <x-icon name="search" :size="17" /></span>
                     <span x-show="sending" x-cloak>Checking…</span>

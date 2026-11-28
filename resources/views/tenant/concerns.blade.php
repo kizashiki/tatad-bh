@@ -47,10 +47,10 @@
                     <p class="mt-1 text-sm text-[#78827c]">The owner usually replies within the day.</p>
                 </div>
                 <div class="grid gap-5 sm:grid-cols-[1fr_200px]">
-                    <x-field name="subject" label="Subject" placeholder="e.g. Leaking kitchen faucet" maxlength="150" />
+                    <x-field name="subject" label="Subject" placeholder="e.g. Leaking kitchen faucet" minlength="3" maxlength="150" />
                     <x-field name="category" label="Category" type="select" :options="\App\Models\Concern::CATEGORIES" value="General" />
                 </div>
-                <x-field name="body" label="Message" type="textarea" placeholder="Describe your inquiry or concern..." rows="6" maxlength="3000" />
+                <x-field name="body" label="Message" type="textarea" placeholder="Describe your inquiry or concern..." rows="6" minlength="5" maxlength="3000" />
                 <button type="submit" class="btn btn-primary">Send message <x-icon name="send" :size="17" /></button>
             </form>
         @endif

@@ -38,9 +38,9 @@ class ConcernController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'subject' => ['required', 'string', 'max:150'],
+            'subject' => ['required', 'string', 'min:3', 'max:150'],
             'category' => ['required', Rule::in(Concern::CATEGORIES)],
-            'body' => ['required', 'string', 'max:3000'],
+            'body' => ['required', 'string', 'min:5', 'max:3000'],
         ]);
 
         $concern = $request->user()->concerns()->create([

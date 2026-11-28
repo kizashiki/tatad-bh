@@ -31,21 +31,25 @@ class ApplicationController extends Controller
         }
 
         $data = $request->validate([
-            'full_name' => ['required', 'string', 'max:120'],
+            'full_name' => ['required', 'string', 'min:2', 'max:120', "regex:/^[\pL\s.'\-]+$/u"],
             'age' => ['required', 'integer', 'min:15', 'max:99'],
             'contact_number' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,}$/'],
             'email' => ['required', 'email', 'max:150'],
             'current_status' => ['required', Rule::in(Application::CURRENT_STATUSES)],
-            'school_or_work' => ['required', 'string', 'max:150'],
-            'home_address' => ['required', 'string', 'max:255'],
-            'move_in_date' => ['required', 'date', 'after_or_equal:today'],
-            'emergency_name' => ['required', 'string', 'max:120'],
-            'emergency_contact' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,}$/'],
+            'school_or_work' => ['required', 'string', 'min:2', 'max:150'],
+            'home_address' => ['required', 'string', 'min:5', 'max:255'],
+            'move_in_date' => ['required', 'date', 'after_or_equal:today', 'before_or_equal:+1 year'],
+            'emergency_name' => ['required', 'string', 'min:2', 'max:120', "regex:/^[\pL\s.'\-]+$/u"],
+            'emergency_contact' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,}$/', 'different:contact_number'],
             'confirm' => ['accepted'],
         ], [
+            'full_name.regex' => 'Use letters, spaces, dots, dashes and apostrophes only.',
+            'emergency_name.regex' => 'Use letters, spaces, dots, dashes and apostrophes only.',
             'contact_number.regex' => 'Please enter a valid contact number.',
             'emergency_contact.regex' => 'Please enter a valid contact number.',
+            'emergency_contact.different' => 'Use a different number from your own.',
             'move_in_date.after_or_equal' => 'The move-in date cannot be in the past.',
+            'move_in_date.before_or_equal' => 'The move-in date must be within the next 12 months.',
             'confirm.accepted' => 'Please confirm that your information is correct.',
         ]);
 
@@ -89,8 +93,10 @@ class ApplicationController extends Controller
 
         if ($request->isMethod('post')) {
             $data = $request->validate([
-                'reference' => ['required', 'string', 'max:20'],
-                'email' => ['required', 'email'],
+                'reference' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9\-\s]+$/'],
+                'email' => ['required', 'email', 'max:150'],
+            ], [
+                'reference.regex' => 'Reference numbers look like TBH-'.now()->year.'-0001.',
             ]);
             $searched = true;
             $application = Application::with('room')
