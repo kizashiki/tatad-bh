@@ -88,23 +88,46 @@ jobs:
           echo '--- htdocs/index.php ---'
           cat deploy/htdocs/index.php
 
-      # lftp uploads several files at once and skips files already on the server with
-      # the same size, so a stopped upload continues instead of starting over.
+      # Fast upload: a list of file fingerprints (sha1) is kept on the server in
+      # /htdocs/tatad/.deploy-manifest (inside the locked folder). Each deploy fetches
+      # that one file, compares, and uploads only files whose contents changed, so the
+      # thousands of vendor/ files are not listed over FTP every time.
+      # No manifest yet (first run) -> falls back to a full size-compare upload once.
       # No --delete: the server's .env and uploaded photos are never touched.
-      - name: Upload over FTP (parallel)
+      - name: Upload over FTP (changed files only)
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          lftp -c "
-            set ftp:ssl-force yes;
-            set ftp:ssl-protect-data yes;
-            set net:max-retries 5;
-            set net:timeout 30;
-            set net:reconnect-interval-base 5;
-            open --env-password -u $FTP_USERNAME $FTP_SERVER;
-            mirror -R --parallel=4 --ignore-time --no-perms --verbose=1 --exclude-glob .env deploy/tatad /htdocs/tatad;
-            mirror -R --parallel=4 --ignore-time --no-perms --verbose=1 deploy/htdocs /htdocs;
-          "
+          SETTINGS="set ftp:ssl-force yes; set ftp:ssl-protect-data yes; set net:max-retries 5; set net:timeout 30; set net:reconnect-interval-base 5; open --env-password -u $FTP_USERNAME $FTP_SERVER"
+
+          (cd deploy && find tatad htdocs -type f ! -name .env -print0 | sort -z | xargs -0 sha1sum) > manifest.new
+          echo "Files in this build: $(wc -l < manifest.new)"
+
+          if lftp -c "$SETTINGS; get /htdocs/tatad/.deploy-manifest -o manifest.old" 2>/dev/null && [ -s manifest.old ]; then
+            # Only lines that are new or different (path + content).
+            comm -13 <(sort manifest.old) <(sort manifest.new) | cut -c43- > changed.txt
+            echo "Changed files: $(wc -l < changed.txt)"
+            cat changed.txt
+
+            if [ -s changed.txt ]; then
+              mkdir -p changed
+              (cd deploy && xargs -d '\n' cp --parents -t ../changed < ../changed.txt)
+              mkdir -p changed/tatad changed/htdocs
+              lftp -c "$SETTINGS;
+                mirror -R --transfer-all --parallel=8 --no-perms --verbose=1 changed/tatad /htdocs/tatad;
+                mirror -R --transfer-all --parallel=8 --no-perms --verbose=1 changed/htdocs /htdocs;
+              "
+            fi
+          else
+            echo "No manifest on the server yet: doing a full size-compare upload once."
+            lftp -c "$SETTINGS;
+              mirror -R --parallel=8 --ignore-time --no-perms --verbose=1 --exclude-glob .env deploy/tatad /htdocs/tatad;
+              mirror -R --parallel=8 --ignore-time --no-perms --verbose=1 deploy/htdocs /htdocs;
+            "
+          fi
+
+          # Save the new fingerprints only after the upload worked.
+          lftp -c "$SETTINGS; put manifest.new -o /htdocs/tatad/.deploy-manifest"
