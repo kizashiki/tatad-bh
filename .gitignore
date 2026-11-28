@@ -27,3 +27,5 @@ Thumbs.db
 /public/uploads
 # Deploy staging folder (built by GitHub Actions)
 /deploy
+# Database exports for hosting (contain password hashes)
+/deploy-files
