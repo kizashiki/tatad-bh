@@ -55,8 +55,8 @@ jobs:
 
           # App folder: everything except public/, dev-only and local-only files.
           rsync -a ./ deploy/tatad/ \
-            --exclude '.git' --exclude '.github' --exclude 'deploy' \
-            --exclude 'node_modules' --exclude 'tests' --exclude 'public' \
+            --exclude '/.git' --exclude '/.github' --exclude '/deploy' \
+            --exclude '/node_modules' --exclude '/tests' --exclude '/public' \
             --exclude '.env' --exclude '.env.*' --exclude '*.log' \
             --exclude 'storage/framework/cache/data/*' \
             --exclude 'storage/framework/sessions/*' \
@@ -65,7 +65,7 @@ jobs:
             --exclude 'phpunit.xml' --exclude '.phpunit.result.cache'
 
           # Web root: the contents of public/ (owner-uploaded photos stay on the server).
-          rsync -a public/ deploy/htdocs/ --exclude 'uploads' --exclude 'hot' --exclude 'storage'
+          rsync -a public/ deploy/htdocs/ --exclude '/uploads' --exclude '/hot' --exclude '/storage'
 
           # Lock the app folder: visitors get "403 Forbidden" for everything in it.
           cat > deploy/tatad/.htaccess <<'HTACCESS'
