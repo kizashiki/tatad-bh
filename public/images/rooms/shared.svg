@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Shared room with 2 beds">
+  <rect width="800" height="500" fill="#f3f5f2"/>
+  <line x1="70" y1="422" x2="730" y2="422" stroke="#d5dbd6" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#2e3a35" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- wardrobe -->
+    <rect x="560" y="150" width="170" height="268" rx="4"/>
+    <line x1="645" y1="150" x2="645" y2="418"/>
+    <line x1="628" y1="268" x2="628" y2="298"/>
+    <line x1="662" y1="268" x2="662" y2="298"/>
+    <!-- bed 1 -->
+    <rect x="80" y="232" width="176" height="158" rx="20"/>
+    <rect x="95" y="306" width="146" height="42" rx="10"/>
+    <rect x="128" y="285" width="80" height="27" rx="13"/>
+    <rect x="82" y="346" width="172" height="48" rx="4"/>
+    <line x1="94" y1="394" x2="98" y2="420"/>
+    <line x1="242" y1="394" x2="238" y2="420"/>
+    <!-- nightstand between beds -->
+    <rect x="280" y="306" width="96" height="104" rx="4"/>
+    <line x1="280" y1="358" x2="376" y2="358"/>
+    <line x1="318" y1="332" x2="338" y2="332"/>
+    <line x1="318" y1="384" x2="338" y2="384"/>
+    <path d="M316 256 C304 272 306 290 315 304 L341 304 C350 290 352 272 340 256 Z"/>
+    <path d="M296 254 L360 254 L346 210 L310 210 Z"/>
+    <!-- bed 2 -->
+    <rect x="400" y="232" width="176" height="158" rx="20"/>
+    <rect x="415" y="306" width="146" height="42" rx="10"/>
+    <rect x="448" y="285" width="80" height="27" rx="13"/>
+    <rect x="402" y="346" width="172" height="48" rx="4"/>
+    <line x1="414" y1="394" x2="418" y2="420"/>
+    <line x1="562" y1="394" x2="558" y2="420"/>
+  </g>
+  <text x="400" y="470" text-anchor="middle" font-family="DM Sans, Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="3" fill="#2e3a35">SHARED ROOM · 2 BEDS</text>
+</svg>
