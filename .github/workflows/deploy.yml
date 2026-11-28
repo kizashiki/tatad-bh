@@ -1,15 +1,16 @@
 # Deploys the site to InfinityFree over FTP on every push to main.
 #
-# Server layout (InfinityFree has no terminal, and the web root is htdocs):
-#   /tatad    the Laravel app (outside the web root, so .env and code are never public)
-#   /htdocs   only what is inside public/, with index.php pointing at ../tatad
+# Server layout (InfinityFree only allows files inside htdocs):
+#   /htdocs/          what is inside public/, with index.php pointing at ./tatad
+#   /htdocs/tatad/    the Laravel app, locked by its own .htaccess (no visitor can open
+#                     anything in it, including .env)
 #
 # One-time setup:
 #   1. GitHub repo → Settings → Secrets and variables → Actions → add
 #        FTP_SERVER    (e.g. ftpupload.net)
 #        FTP_USERNAME  (e.g. if0_12345678)
 #        FTP_PASSWORD  (your vPanel password)
-#   2. Upload the production .env to /tatad/.env by hand (it is never in git).
+#   2. Upload the production .env to /htdocs/tatad/.env by hand (it is never in git).
 #   3. Import the database .sql in phpMyAdmin.
 
 name: Deploy to InfinityFree
@@ -66,21 +67,35 @@ jobs:
           # Web root: the contents of public/ (owner-uploaded photos stay on the server).
           rsync -a public/ deploy/htdocs/ --exclude 'uploads' --exclude 'hot' --exclude 'storage'
 
-          # index.php lives in htdocs, so point it at ../tatad and tell Laravel
+          # Lock the app folder: visitors get "403 Forbidden" for everything in it.
+          cat > deploy/tatad/.htaccess <<'HTACCESS'
+          <IfModule mod_authz_core.c>
+              Require all denied
+          </IfModule>
+          <IfModule !mod_authz_core.c>
+              Order allow,deny
+              Deny from all
+          </IfModule>
+          HTACCESS
+          sed -i 's/^          //' deploy/tatad/.htaccess
+          echo '--- tatad/.htaccess ---'
+          cat deploy/tatad/.htaccess
+
+          # index.php lives in htdocs, so point it at ./tatad and tell Laravel
           # that htdocs is its public folder (for uploads and the built assets).
-          sed -i "s#__DIR__.'/../#__DIR__.'/../tatad/#g" deploy/htdocs/index.php
+          sed -i "s#__DIR__.'/../#__DIR__.'/tatad/#g" deploy/htdocs/index.php
           sed -i "s#^\$app->handleRequest(Request::capture());#\$app->usePublicPath(__DIR__);\n\n\$app->handleRequest(Request::capture());#" deploy/htdocs/index.php
           echo '--- htdocs/index.php ---'
           cat deploy/htdocs/index.php
 
-      - name: Upload app to /tatad/
+      - name: Upload app to /htdocs/tatad/
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./deploy/tatad/
-          server-dir: /tatad/
+          server-dir: /htdocs/tatad/
           timeout: 600000
           # Keep the storage/*/.gitignore files: they create the empty folders Laravel needs.
           exclude: |
@@ -97,3 +112,4 @@ jobs:
           timeout: 600000
           exclude: |
             uploads/**
+            tatad/**
